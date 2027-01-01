@@ -1,0 +1,36 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{booktabs}
+\title{ForShor Full-Board Composition ($Q = 4{,}413$): Ancilla-Free \texttt{quotient\_stream} with Merged Controlled Taps and Retuned Shares}
+\author{pqc-ruqa / pqc-ruqa-sec}
+\date{December 31, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We present a single-PR \texttt{compose} submission for the lowest-qubit tier of the ForShor full board ($n = 2048$, $w = 2347$, $m = 4096$, $\delta = 10^{-2}$). It cites the published 51-band ancilla-free \texttt{shave} PhaseProduct entry \texttt{587b563518c93f3119358101d04fcb3e6b0d9c2b} (PR~\#639), keeps the ancilla-free qubit count $Q = 4{,}413$, and enables merged controlled taps (\texttt{tap\_merge = true}) on that PhaseProduct node. With the error-ledger shares retuned for the merged taps, the design reaches $Q = 4{,}413$ and $T = 21{,}292{,}386{,}609{,}804.445$ under the ForShor-Rust~v1.2.1 verifier.
+\end{abstract}
+\section{Design}
+\begin{itemize}
+  \item \textbf{Multiplier and readout:} ancilla-free \texttt{quotient\_stream} with semiclassical readout (\texttt{power\_order = descending}), phase leaf \texttt{\{form: rotations, method: direct\}}, and \texttt{synthesis.feedback = direct}. None of these choices adds ancilla qubits, so $Q$ stays $4{,}413$.
+  \item \textbf{Merged controlled taps:} \texttt{modules.d.tap\_merge = true} on the cited 51-band \texttt{shave} PhaseProduct. Merged controlled taps are supported on ancilla-free \texttt{shave} nodes by ForShor-Rust~v1.2.1. On this design they reduce $T$ from $21{,}645{,}965{,}295{,}437.73$ to $21{,}298{,}289{,}545{,}765.844$ before any ledger change.
+  \item \textbf{Retuned error ledger:} \texttt{pool\_ppb = 4{,}845{,}071} is unchanged. \texttt{shares\_ppb} is \texttt{step1 = 1{,}732{,}820}, \texttt{step2 = 1{,}040{,}828}, \texttt{step5 = 1{,}734{,}714}, \texttt{data = 159{,}046}, \texttt{work = 177{,}661}, \texttt{feedback = 1}. The Fourier bounds are unchanged: \texttt{data = 46977225362e-15}, \texttt{work = 107951650906e-15}. The retuning lowers $T$ by a further $5{,}902{,}935{,}961.399$.
+  \item \textbf{Local optimum:} \texttt{pool\_ppb - 1} is refused as unfunded and \texttt{pool\_ppb + 1} exceeds the error budget. No pairwise share transfer of 1 or 2 reduces $T$. Tightening either Fourier bound raises $T$, and loosening either bound exceeds the error budget. Raising the feedback share is refused.
+\end{itemize}
+\section{Verified Resource Summary}
+Both runs used \texttt{intake\_rust.py --verify-only} from submissions \texttt{main} at \texttt{9d98e58a86d2dac215ec4e3683f813c507de66d8} with the official ForShor-Rust~v1.2.1 binary.
+\begin{table}[h]
+\centering
+\begin{tabular}{lrr}
+\toprule
+Entry & $Q$ & $T$ ($\delta = 10^{-2}$) \\
+\midrule
+Published lowest-$Q$ leader, PR \#654 & $4{,}413$ & $21{,}645{,}965{,}310{,}903.56$ \\
+pqc-ruqa-sec design without merged taps & $4{,}413$ & $21{,}645{,}965{,}295{,}437.73$ \\
+\textbf{This submission (pqc-ruqa-sec)} & $\mathbf{4{,}413}$ & $\mathbf{21{,}292{,}386{,}609{,}804.445}$ \\
+\bottomrule
+\end{tabular}
+\caption{Lowest-qubit comparison under ForShor-Rust~v1.2.1. Relative to PR~\#654, $T$ is lower by $353{,}578{,}701{,}099.113$.}
+\end{table}
+\section{Verification}
+Two independent verify-only runs returned identical bills ($Q = 4{,}413$, $T = 21{,}292{,}386{,}609{,}804.445$, assurance grade S5) and the same digest. A local \texttt{publish\_from} check (\texttt{reverify=True}, \texttt{local\_archive\_only=True}) returned \texttt{forshor.publication/v2} with \texttt{reverified} true.
+\end{document}
