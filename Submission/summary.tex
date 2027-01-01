@@ -1,0 +1,49 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage[margin=1in]{geometry}
+
+\title{Full Order-Finding ($n=4096$, $\delta=10^{-2}$): Gidney Newton-EO $U_1/U_5$ $(11,11,10)$ + True-Width Exact-Wrap $d_1$ + Power-of-Two $U_2$ $(9,8)$}
+\author{pqc-ruqa / pqc-ruqa-sec}
+\date{2027-01-01}
+
+\begin{document}
+\maketitle
+
+\section{Headline Result}
+For $n=4096$ full windowed modular exponentiation ($158$ select-swap windows: $12\times 25 + 146\times 26$), verified under \texttt{ForShor-Rust v1.2.1} on the ranked headline board \texttt{full/1e-2} (assurance grade \texttt{S2}):
+\begin{itemize}
+  \item \textbf{Peak Qubits ($Q$):} \texttt{20,679}
+  \item \textbf{Total T-count ($T$):} \texttt{40,697,161,054.71} (\texttt{40,697,161,054.708786})
+  \item \textbf{Space-Time Volume ($Q \times T$):} \texttt{8.4157659 \times 10^{14}} (\texttt{841,576,593,450,323.00})
+\end{itemize}
+
+\begin{table}[h]
+\centering
+\begin{tabular}{lrrr}
+\toprule
+Site & Per-Window $T$ & Rotations & $\varepsilon_s$ \\
+\midrule
+$U_1$ & 55,980,757.23 & 56,301 & $1.365094186 \times 10^{-5}$ \\
+$U_2$ & 9,723,788.24 & 17,855 & $4.329187172 \times 10^{-6}$ \\
+$U_5$ & 55,933,451.11 & 56,094 & $1.360075190 \times 10^{-5}$ \\
+\bottomrule
+\end{tabular}
+\caption{Per-site verified costs under \texttt{ForShor-Rust v1.2.1} at $\delta=10^{-2}$.}
+\end{table}
+
+\section{Architecture and Optimization Method}
+\begin{enumerate}
+  \item \textbf{Gidney Carry-Ripple Adder with Shaved Depth-5 Leaf (\texttt{adder: gidney}):}
+  Uses the Gidney adder across $U_1$, $U_2$, and $U_5$ with a single shaved depth-5 leaf per site (\texttt{sliced\_add} unset for full intake compliance), maintaining peak qubits strictly at $Q = 20,679$.
+  \item \textbf{Combined True-Width Exact-Wrap Site Trees ($U_1, U_2, U_5$):}
+  Combines per-child unshared, arity-specialized depth-1 bands wrapped at exact site widths $(2049, 2048, 2106)$ on $U_1$ and $U_5$ with an optimized $(9,8)$ + $(5,6)/(6,5)$ power-of-two $U_2$ tree at $(2106, 2048)$.
+  \item \textbf{Exact $\delta = 10^{-2}$ Lagrange Error Ledger:}
+  Mixed-fallback synthesis with rotation-proportional \texttt{site\_eps} and \texttt{readout\_eps} $= 10^{-10}$ binary-searched strictly below the $\delta / 2 = 1/200$ error pool bound for the ranked headline board \texttt{full/1e-2} (grade \texttt{S2}).
+\end{enumerate}
+
+\section{Reproducibility}
+Verified twice independently via \texttt{intake\_rust.py --verify-only} and local \texttt{publish\_from} (\texttt{reverified=True}) against \texttt{ForShor-Rust v1.2.1}.
+
+\end{document}
